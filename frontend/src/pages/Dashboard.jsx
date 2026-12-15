@@ -2,15 +2,11 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import Layout from '../components/Layout';
 import RiskGauge from '../components/RiskGauge';
-import ModelInfoCard from '../components/ModelInfoCard';
 
 import {
   getLatestBMI,
   getLatestDiabetesPrediction,
-  getLatestHealthRisk,
-  getResearchDashboardData,
   downloadHealthReportPDF
 } from '../services/api';
 
@@ -18,19 +14,10 @@ import {
   Activity,
   Sparkles,
   LineChart,
-  ShieldCheck,
-  Scale,
   Stethoscope,
-  Utensils,
-  Dumbbell,
-  Pill,
-  Calendar,
   ArrowRight,
-  TrendingUp,
-  Award,
   Layers,
   Clock,
-  Cpu,
   Heart,
   FileDown
 } from 'lucide-react';
@@ -41,11 +28,8 @@ const Dashboard = () => {
 
   const [latestDiabetes, setLatestDiabetes] = useState(null);
   const [loadingDiabetes, setLoadingDiabetes] = useState(true);
-
-  const [researchMeta, setResearchMeta] = useState(null);
   const [latestBMI, setLatestBMI] = useState(null);
 
-  // PDF Download State
   const [downloadingPDF, setDownloadingPDF] = useState(false);
 
   // Load Dashboard Data
@@ -63,13 +47,6 @@ const Dashboard = () => {
         );
       } finally {
         if (isMounted) setLoadingDiabetes(false);
-      }
-
-      try {
-        const resData = await getResearchDashboardData();
-        if (isMounted) setResearchMeta(resData);
-      } catch (err) {
-        console.error("Failed to load research metadata:", err);
       }
 
       try {
@@ -130,6 +107,7 @@ const Dashboard = () => {
   };
 
   const prob = latestDiabetes?.probability ?? 0.1619;
+
   const category =
     latestDiabetes?.risk_category ||
     latestDiabetes?.risk ||
@@ -172,7 +150,6 @@ const Dashboard = () => {
           {/* DASHBOARD ACTION BUTTONS */}
           <div className="flex flex-wrap items-center gap-3">
 
-            {/* DOWNLOAD PDF BUTTON */}
             <button
               onClick={handleDownloadPDF}
               disabled={downloadingPDF}
@@ -187,7 +164,6 @@ const Dashboard = () => {
               </span>
             </button>
 
-            {/* NEW ASSESSMENT BUTTON */}
             <button
               onClick={() => navigate('/diabetes-prediction')}
               className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-blue-600/30 flex items-center gap-2 transition-all transform hover:-translate-y-0.5"
@@ -201,33 +177,32 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* SUMMARY CARDS GRID */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      {/* EXPANDED DIABETES RISK SUMMARY */}
+      <div className="grid grid-cols-1 grid-cols-12 gap-6">
 
-        {/* LEFT: DIABETES RISK SUMMARY CARD */}
-        <div className="lg:col-span-6 health-card p-6 flex flex-col justify-between space-y-4 relative overflow-hidden">
+        <div className="col-span-12 health-card p-6 sm:p-8 lg:p-10 flex flex-col justify-between space-y-6 relative overflow-hidden">
 
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-4">
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
 
-              <div className="p-2 bg-blue-50 text-blue-600 rounded-lg">
-                <Activity className="w-5 h-5" />
+              <div className="p-3 bg-blue-50 text-blue-600 rounded-xl">
+                <Activity className="w-6 h-6" />
               </div>
 
               <div>
-                <h3 className="font-bold text-slate-900 text-sm">
+                <h3 className="font-bold text-slate-900 text-base sm:text-lg">
                   Diabetes Risk Intelligence
                 </h3>
 
-                <p className="text-xs text-slate-500">
+                <p className="text-xs sm:text-sm text-slate-500">
                   Latest Calibrated ML Assessment
                 </p>
               </div>
 
             </div>
 
-            <span className="text-xs text-slate-400 font-mono">
+            <span className="text-xs sm:text-sm text-slate-400 font-mono">
               {latestDiabetes?.prediction_date
                 ? new Date(
                     latestDiabetes.prediction_date
@@ -237,15 +212,21 @@ const Dashboard = () => {
 
           </div>
 
-          <div className="py-2 flex items-center justify-center">
-            <RiskGauge
-              probability={prob}
-              threshold={threshold}
-              category={category}
-            />
+          {/* ENLARGED RISK GAUGE */}
+          <div className="py-10 sm:py-12 min-h-[460px] flex items-center justify-center">
+
+            <div className="transform scale-125 sm:scale-150 origin-center">
+              <RiskGauge
+                probability={prob}
+                threshold={threshold}
+                category={category}
+              />
+            </div>
+
           </div>
 
-          <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/60 flex items-center justify-between text-xs">
+          {/* DECISION THRESHOLD */}
+          <div className="bg-slate-50 p-4 sm:p-5 rounded-xl border border-slate-200/60 flex items-center justify-between text-xs sm:text-sm">
 
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4 text-slate-400" />
@@ -263,83 +244,8 @@ const Dashboard = () => {
               className="text-blue-600 font-bold hover:underline flex items-center gap-1"
             >
               View Assessment
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-4 h-4" />
             </button>
-
-          </div>
-        </div>
-
-        {/* RIGHT: MODEL STATUS & GOVERNANCE CARD */}
-        <div className="lg:col-span-6 space-y-6">
-
-          <ModelInfoCard
-            metadata={{
-              algorithm:
-                researchMeta?.selected_production_model?.algorithm ||
-                'XGBoost Classifier',
-
-              dataset_name:
-                researchMeta?.dataset_info?.name ||
-                '100K Healthcare EHR Split',
-
-              model_version: '2.0.0',
-
-              features: new Array(8),
-
-              metrics: {
-                roc_auc:
-                  researchMeta?.selected_production_model?.test_metrics?.roc_auc ||
-                  0.9985
-              },
-
-              external_validation_status: 'Verified Benchmark'
-            }}
-          />
-
-          {/* QUICK STATS STRIP */}
-          <div className="grid grid-cols-3 gap-3">
-
-            <div className="health-card p-4 text-center">
-              <span className="text-slate-400 text-[10px] uppercase font-bold block">
-                Training Size
-              </span>
-
-              <span className="text-lg font-extrabold text-slate-900">
-                70,000
-              </span>
-
-              <span className="text-[10px] text-slate-500 block">
-                EHR Patients
-              </span>
-            </div>
-
-            <div className="health-card p-4 text-center">
-              <span className="text-slate-400 text-[10px] uppercase font-bold block">
-                Test ROC-AUC
-              </span>
-
-              <span className="text-lg font-extrabold text-emerald-600">
-                0.9985
-              </span>
-
-              <span className="text-[10px] text-slate-500 block">
-                Isolated Holdout
-              </span>
-            </div>
-
-            <div className="health-card p-4 text-center">
-              <span className="text-slate-400 text-[10px] uppercase font-bold block">
-                Brier Score
-              </span>
-
-              <span className="text-lg font-extrabold text-blue-600">
-                0.0034
-              </span>
-
-              <span className="text-[10px] text-slate-500 block">
-                Calibrated
-              </span>
-            </div>
 
           </div>
         </div>

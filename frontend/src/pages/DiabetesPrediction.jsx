@@ -726,7 +726,7 @@ export default function DiabetesPrediction() {
                         threshold={
                           result.threshold ??
                           result.decision_threshold ??
-                          0.5
+                          0.4
                         }
                         probability={result.probability}
                       />

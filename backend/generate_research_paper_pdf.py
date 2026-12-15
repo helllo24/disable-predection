@@ -208,7 +208,7 @@ def build_pdf():
         "health intelligence architecture. By integrating eight clinical benchmark datasets, our system evaluates primary diabetes onset "
         "alongside six secondary complication domains: Cardiovascular Disease, Chronic Kidney Disease (Nephropathy), Diabetic Neuropathy, "
         "Diabetic Retinopathy, Diabetic Foot Ulcer, and Peripheral Vascular Disease. Utilizing an ensemble of XGBoost, Random Forest, and "
-        "Multi-Class Logistic Regression algorithms, the system achieves diagnostic accuracies between 78.5% and 100.0%. Furthermore, "
+        "Multi-Class Logistic Regression algorithms, the system achieves diagnostic accuracies between 69.0% and 100.0% across its specialized clinical benchmarks (with 72.1% holdout accuracy and 0.8131 ROC-AUC on the 768-record Pima Indians Diabetes cohort vs. a 64.9% majority-class baseline). Furthermore, "
         "we propose an explainable 0–100 composite Health Risk Score engine coupled with a secure FastAPI/React/MySQL production platform. "
         "Experimental evaluations demonstrate that our multi-tiered architecture significantly outperforms conventional single-model literature "
         "in clinical utility, diagnostic transparency, and early complication interception.</b>"
@@ -280,8 +280,8 @@ def build_pdf():
          Paragraph("768 rows<br/>9 cols", table_cell_style),
          Paragraph("Glucose, Blood Pressure, Insulin, BMI, Age, Skin Thickness, Pregnancies, Pedigree Function", table_cell_style),
          Paragraph("Binary Classification:<br/>0: Non-Diabetic, 1: Diabetic", table_cell_style),
-         Paragraph("XGBoost Classifier Pipeline", table_cell_style),
-         Paragraph("Accuracy: 78.5%<br/>ROC-AUC: 0.84", table_cell_style)],
+         Paragraph("Calibrated Logistic Regression (Balanced)", table_cell_style),
+         Paragraph("Holdout Acc: 72.1% (vs 64.9% baseline)<br/>ROC-AUC: 0.8131", table_cell_style)],
 
         [Paragraph("<b>Columbia Symptom Dataset</b><br/><i>Multi-Class Disease Diagnosis</i>", table_cell_bold),
          Paragraph("4,920 rows<br/>133 cols", table_cell_style),

@@ -1,10 +1,16 @@
 {
-  "selected_model": "XGBoost",
-  "selected_model_file": "ml/models/diabetes_model.pkl",
-  "training_timestamp": "2026-08-08T14:47:27.127817",
+  "selected_model": "Logistic Regression (Balanced)",
+  "calibration_method": "Sigmoid (5-fold CV on training split)",
+  "selected_model_file": "ml/models/pima/pima_diabetes_model.joblib",
+  "legacy_model_file": "ml/models/diabetes_model.pkl",
+  "training_timestamp": "2026-12-15T14:56:38.908303+00:00",
   "dataset": {
-    "name": "Pima Indians Diabetes Dataset",
+    "name": "Pima Indians Diabetes Dataset (UCI/NIDDK)",
     "total_samples": 768,
+    "train_samples": 614,
+    "test_samples": 154,
+    "non_diabetic_count": 500,
+    "diabetic_count": 268,
     "features": [
       "Pregnancies",
       "Glucose",
@@ -15,74 +21,81 @@
       "DiabetesPedigreeFunction",
       "Age"
     ],
-    "target": "Outcome (0=No Diabetes, 1=Diabetes)"
+    "target": "Outcome (0=Non-Diabetic, 1=Diabetic)"
+  },
+  "majority_class_baseline": {
+    "full_dataset_majority_pct": 65.1,
+    "test_baseline_accuracy": 0.6494
+  },
+  "holdout_test_metrics": {
+    "accuracy": 0.7208,
+    "precision": 0.6,
+    "recall": 0.6111,
+    "specificity": 0.78,
+    "f1": 0.6055,
+    "roc_auc": 0.8131,
+    "pr_auc": 0.674,
+    "brier_score": 0.1729,
+    "confusion_matrix": [
+      [
+        78,
+        22
+      ],
+      [
+        21,
+        33
+      ]
+    ],
+    "decision_threshold": 0.4
   },
   "all_model_evaluations": {
     "Logistic Regression": {
-      "accuracy": 0.7077922077922078,
-      "precision": 0.6,
-      "recall": 0.5,
-      "f1": 0.5454545454545454,
-      "roc_auc": 0.812962962962963,
-      "confusion_matrix": [
-        [
-          82,
-          18
-        ],
-        [
-          27,
-          27
-        ]
-      ]
+      "accuracy": 0.7595,
+      "precision": 0.65,
+      "recall": 0.7103,
+      "f1": 0.6746,
+      "roc_auc": 0.8436,
+      "eval_scope": "5x3 Repeated Stratified CV on Training Set (n=614)"
     },
     "Random Forest": {
-      "accuracy": 0.7402597402597403,
-      "precision": 0.6666666666666666,
-      "recall": 0.5185185185185185,
-      "f1": 0.5833333333333334,
-      "roc_auc": 0.8144444444444444,
-      "confusion_matrix": [
-        [
-          86,
-          14
-        ],
-        [
-          26,
-          28
-        ]
-      ]
+      "accuracy": 0.7617,
+      "precision": 0.6377,
+      "recall": 0.7602,
+      "f1": 0.6906,
+      "roc_auc": 0.8373,
+      "eval_scope": "5x3 Repeated Stratified CV on Training Set (n=614)"
     },
     "XGBoost": {
-      "accuracy": 0.7597402597402597,
-      "precision": 0.6888888888888889,
-      "recall": 0.5740740740740741,
-      "f1": 0.6262626262626263,
-      "roc_auc": 0.8283333333333334,
-      "confusion_matrix": [
-        [
-          86,
-          14
-        ],
-        [
-          23,
-          31
-        ]
-      ]
+      "accuracy": 0.7535,
+      "precision": 0.6277,
+      "recall": 0.7477,
+      "f1": 0.6789,
+      "roc_auc": 0.8356,
+      "eval_scope": "5x3 Repeated Stratified CV on Training Set (n=614)"
+    },
+    "HistGradientBoosting": {
+      "accuracy": 0.7487,
+      "precision": 0.6296,
+      "recall": 0.7166,
+      "f1": 0.6664,
+      "roc_auc": 0.8132,
+      "eval_scope": "5x3 Repeated Stratified CV on Training Set (n=614)"
     }
   },
   "feature_importances": {
-    "Pregnancies": 0.07853987067937851,
-    "Glucose": 0.3683057129383087,
-    "BloodPressure": 0.05299130082130432,
-    "SkinThickness": 0.05547872185707092,
-    "Insulin": 0.08143102377653122,
-    "BMI": 0.15948110818862915,
-    "DiabetesPedigreeFunction": 0.08363044261932373,
-    "Age": 0.12014182657003403
+    "Glucose": 0.4109,
+    "BMI": 0.2445,
+    "Pregnancies": 0.1284,
+    "DiabetesPedigreeFunction": 0.0995,
+    "Age": 0.0643,
+    "SkinThickness": 0.0223,
+    "Insulin": 0.0183,
+    "BloodPressure": 0.0118
   },
   "preprocessing_info": {
-    "imputation": "SimpleImputer (median)",
-    "scaling": "StandardScaler",
+    "imputation": "SimpleImputer(strategy='median') fitted per training fold",
+    "scaling": "StandardScaler() fitted per training fold",
+    "class_imbalance": "class_weight='balanced' / scale_pos_weight (no synthetic oversampling)",
     "handled_zero_features": [
       "Glucose",
       "BloodPressure",

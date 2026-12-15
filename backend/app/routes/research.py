@@ -1,177 +1,143 @@
-import os
 import json
+import os
 from fastapi import APIRouter, HTTPException
 
-router = APIRouter(prefix="/api/v1/research", tags=["Research & External Validation"])
+router = APIRouter(prefix="/api/v1/research", tags=["Research & Model Validation"])
 
-# Paths to pre-calculated ML research evaluation results
-PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+PROJECT_ROOT = os.path.dirname(
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+)
 EVAL_DIR = os.path.join(PROJECT_ROOT, "ml", "evaluation")
-PROCESSED_DIR = os.path.join(PROJECT_ROOT, "data", "processed")
 
-PATH_100K_EVAL = os.path.join(EVAL_DIR, "100k_model_evaluation_results.json")
-PATH_CALIB_CI = os.path.join(EVAL_DIR, "calibration_and_ci_results.json")
-PATH_FAIRNESS = os.path.join(EVAL_DIR, "fairness_analysis_results.json")
-PATH_SHAP = os.path.join(EVAL_DIR, "shap_analysis_results.json")
-PATH_TRAINING = os.path.join(EVAL_DIR, "training_experiment_results.json")
-PATH_SPLIT = os.path.join(PROCESSED_DIR, "split_metadata.json")
-PATH_EXT_AUDIT = os.path.join(EVAL_DIR, "external_validation_audit_results.json")
+PATH_PIMA_EVAL = os.path.join(EVAL_DIR, "pima_evaluation_results.json")
+PATH_EXT_VAL = os.path.join(EVAL_DIR, "external_validation_results.json")
 
-def read_json_file(file_path):
+
+def read_json_file(file_path: str):
     if not os.path.exists(file_path):
         return None
     try:
-        with open(file_path, "r") as f:
+        with open(file_path, "r", encoding="utf-8") as f:
             return json.load(f)
-    except Exception as e:
-        print(f"[Research Route Warning] Failed to read {file_path}: {e}")
+    except Exception as exc:
+        print(f"[Research Route Warning] Failed to read {file_path}: {exc}")
         return None
+
+
+def _require_pima_eval():
+    data = read_json_file(PATH_PIMA_EVAL)
+    if not data:
+        raise HTTPException(
+            status_code=500,
+            detail=(
+                "PIMA evaluation results not found. Run "
+                "ml/training/train_pima_model.py first."
+            ),
+        )
+    return data
+
 
 @router.get("/dashboard")
 def get_research_dashboard_data():
     """
-    Returns full research evaluation dataset, algorithm comparison, holdout test metrics,
-    calibration curves, SHAP rankings, demographic fairness, and external validation status.
-    All data is dynamically loaded from actual saved experiment JSON files.
+    Returns genuine Pima Indians Diabetes (N=768) dataset statistics,
+    training-only CV algorithm comparisons, untouched holdout test metrics (N=154),
+    majority-class baseline comparison, feature importance, subgroup audit, and limitations.
     """
-    eval_100k = read_json_file(PATH_100K_EVAL)
-    calib_ci = read_json_file(PATH_CALIB_CI)
-    fairness = read_json_file(PATH_FAIRNESS)
-    shap_data = read_json_file(PATH_SHAP)
-    training = read_json_file(PATH_TRAINING)
-    split_meta = read_json_file(PATH_SPLIT)
-    ext_audit = read_json_file(PATH_EXT_AUDIT)
+    pima_eval = _require_pima_eval()
+    ext_val = read_json_file(PATH_EXT_VAL)
 
-    if not eval_100k or not calib_ci:
-        raise HTTPException(
-            status_code=500,
-            detail="Research evaluation results not found. Please run ml evaluation scripts first."
-        )
-
-    # 1. Dataset Characteristics (Actual 100K statistics)
-    dataset = {
-        "dataset_name": "Healthcare EHR 100K Diabetes Prediction Dataset",
-        "total_record_count": 100000,
-        "train_count": split_meta["counts"]["train"]["rows"] if split_meta else 70000,
-        "val_count": split_meta["counts"]["validation"]["rows"] if split_meta else 15000,
-        "test_count": split_meta["counts"]["test"]["rows"] if split_meta else 15000,
-        "raw_feature_count": 8,
-        "transformed_feature_count": 15,
-        "class_distribution": {
-            "negative_count": 91663,
-            "positive_count": 8337,
-            "negative_pct": 91.66,
-            "positive_pct": 8.34
-        },
-        "gender_distribution": {
-            "Female": 58552,
-            "Male": 41430,
-            "Other": 18
-        },
-        "age_distribution": {
-            "mean_age": 41.8,
-            "median_age": 42.0,
-            "min_age": 0.08,
-            "max_age": 80.0,
-            "under_30": 28410,
-            "age_30_49": 35740,
-            "age_50_plus": 35850
-        }
-    }
-
-    # 2. Algorithm Comparison Table
-    models_comparison = []
-    if training and "models" in training:
-        for model_key, info in training["models"].items():
-            val_m = info.get("val_metrics", {})
-            models_comparison.append({
-                "algorithm": model_key,
-                "is_final_selected": (model_key == "HistGradientBoosting"),
-                "cross_validation_auc": info.get("mean_cv_auc"),
-                "accuracy": val_m.get("accuracy"),
-                "precision_ppv": val_m.get("precision_ppv"),
-                "sensitivity_recall": val_m.get("sensitivity_recall"),
-                "specificity": val_m.get("specificity"),
-                "f1_score": val_m.get("f1_score"),
-                "roc_auc": val_m.get("roc_auc"),
-                "pr_auc": val_m.get("pr_auc"),
-                "brier_score": val_m.get("brier_score")
-            })
-
-    # 3. Internal Holdout Test Performance (N=15,000)
-    test_metrics = calib_ci.get("test_evaluation", {}).get("calibrated_model", {})
-    internal_test = {
-        "context_label": "Internal Test",
-        "cohort_description": "Untouched Holdout Test Set (N=15,000; 13,750 negatives, 1,250 positives)",
-        "selected_model": "HistGradientBoosting",
-        "calibration_method": "Isotonic Regression",
-        "selected_threshold": 0.30,
-        "confidence_intervals_95": test_metrics.get("confidence_intervals_95", {}),
-        "calibration_stats": test_metrics.get("calibration_stats", {}),
-        "confusion_matrix": eval_100k["metrics_at_production_threshold"]["confusion_matrix"],
-        "roc_curve": eval_100k["metrics_at_production_threshold"].get("roc_curve", {}),
-        "pr_curve": eval_100k["metrics_at_production_threshold"].get("pr_curve", {}),
-        "calibration_curve": calib_ci.get("test_evaluation", {}).get("calibrated_model", {}).get("calibration_curve", {})
-    }
-
-    # 4. External Validation Status
-    external_validation = {
-        "context_label": "External Validation",
-        "status": ext_audit.get("status", "PENDING_GENUINE_DATASET") if ext_audit else "PENDING_GENUINE_DATASET",
-        "audit_note": "Previous 1,168-row dataset identified as synthetic and archived. Genuine external validation is cleanly pending until an independent dataset is provided.",
-        "external_metrics": None
-    }
-
-    # 5. Benchmark Performance (Pima Cohort)
-    benchmark_pima = {
-        "context_label": "Benchmark",
-        "dataset_name": "Pima Indians Female Cohort Benchmark (N=768)",
-        "isolation_note": "Kept isolated as a baseline benchmark. Zero mixing into 100K EHR main dataset.",
-        "cv_roc_auc": "0.8250",
-        "cv_accuracy": "76.6%"
-    }
+    dataset = pima_eval["dataset"]
+    holdout = pima_eval["holdout_test_evaluation"]
+    selected = pima_eval["selected_model"]
 
     return {
         "dataset": dataset,
-        "model_comparison": models_comparison,
-        "internal_test": internal_test,
-        "external_validation": external_validation,
-        "benchmark_pima": benchmark_pima,
-        "subgroup_fairness": fairness.get("subgroups", []) if fairness else [],
-        "shap_metadata": shap_data.get("global_feature_rankings", []) if shap_data else []
+        "model_comparison": pima_eval.get("model_comparison_cv", []),
+        "selected_model": selected,
+        "holdout_test": holdout,
+        "external_validation": {
+            "context_label": "External Validation",
+            "status": (
+                ext_val.get("metadata", {}).get("external_validation_status", "PENDING_GENUINE_DATASET")
+                if ext_val
+                else "PENDING_GENUINE_DATASET"
+            ),
+            "audit_note": (
+                "All synthetic datasets have been permanently removed from this project. "
+                "No independent external clinical cohort is currently integrated; "
+                "generalizability beyond the 768-record female Pima cohort remains unverified."
+            ),
+            "external_metrics": None,
+        },
+        "subgroup_analysis": pima_eval.get("subgroup_analysis", []),
+        "feature_importance": pima_eval.get("feature_importance", []),
+        "limitations": pima_eval.get("limitations", []),
     }
+
 
 @router.get("/external-validation")
 def get_external_validation_summary():
-    eval_100k = read_json_file(PATH_100K_EVAL)
-    ext_audit = read_json_file(PATH_EXT_AUDIT)
+    pima_eval = _require_pima_eval()
+    ext_val = read_json_file(PATH_EXT_VAL)
+    if ext_val and "models" in ext_val:
+        return ext_val
+
     return {
         "metadata": {
-            "dataset_name": "External Independent Cohort Verification",
-            "status": ext_audit.get("status", "PENDING_GENUINE_DATASET") if ext_audit else "PENDING_GENUINE_DATASET"
+            "dataset_name": pima_eval["dataset"]["dataset_name"],
+            "pima_samples": pima_eval["dataset"]["total_record_count"],
+            "external_validation_status": "PENDING_GENUINE_DATASET",
+            "provenance_audit_notice": (
+                "Only genuine Pima Indians Diabetes data (N=768) is used. "
+                "External cohort validation is pending a genuine independent dataset."
+            ),
         },
-        "metrics": eval_100k.get("metrics_at_production_threshold", {}) if eval_100k else {}
+        "holdout_test": pima_eval["holdout_test_evaluation"],
     }
+
 
 @router.get("/fairness-analysis")
 def get_fairness_analysis():
-    fairness = read_json_file(PATH_FAIRNESS)
-    return fairness or {"subgroups": []}
+    pima_eval = _require_pima_eval()
+    return {
+        "dataset": pima_eval["dataset"]["dataset_name"],
+        "cohort_note": pima_eval["dataset"]["provenance"],
+        "subgroups": pima_eval.get("subgroup_analysis", []),
+    }
+
 
 @router.get("/calibration")
 def get_calibration_metrics():
-    calib_ci = read_json_file(PATH_CALIB_CI)
-    return calib_ci or {}
+    pima_eval = _require_pima_eval()
+    holdout = pima_eval["holdout_test_evaluation"]
+    return {
+        "selected_model": pima_eval["selected_model"],
+        "test_records": holdout["test_records"],
+        "brier_score": holdout["brier_score"],
+        "calibration_curve": holdout["calibration_curve"],
+    }
+
 
 @router.get("/shap-stability")
 def get_shap_stability():
-    shap_data = read_json_file(PATH_SHAP)
-    return shap_data or {}
+    pima_eval = _require_pima_eval()
+    rankings = pima_eval.get("feature_importance", [])
+    return {
+        "primary_model": pima_eval["selected_model"]["algorithm"],
+        "rankings": rankings,
+        "top_predictor": rankings[0]["feature"] if rankings else None,
+        "method": "Normalized absolute model coefficients across 5-fold calibrated PIMA estimators + live PermutationExplainer SHAP",
+    }
+
 
 @router.get("/tripod-ai-report")
 def get_tripod_ai_report():
+    pima_eval = _require_pima_eval()
     return {
-        "framework": "TRIPOD-AI Checklist (Transparent Reporting of a Multivariable Prediction Model for Individual Prognosis or Diagnosis - AI)",
-        "compliance_status": "Fully Compliant on 100K EHR Pipeline"
+        "framework": "TRIPOD+AI Transparency Summary",
+        "dataset": pima_eval["dataset"]["dataset_name"],
+        "total_records": pima_eval["dataset"]["total_record_count"],
+        "external_validation_status": "PENDING_GENUINE_DATASET",
+        "limitations": pima_eval.get("limitations", []),
     }
-

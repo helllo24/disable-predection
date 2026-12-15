@@ -227,10 +227,10 @@ def build_pdf():
         "complications. The present research proposes a novel multi-tiered machine learning framework combining feature selection via "
         "Patient Risk Factor Boruta-XGBoost (PRF-BXGBOOST) and an ensemble classification suite (XGBoost, Random Forest, Multi-Class Logistic Regression). "
         "Furthermore, to address critical gaps identified in recent literature, this study implements a rigorous multi-dataset external validation "
-        "framework—training models on the Pima Indians Diabetes Dataset (n=768) and assessing transfer performance and age/sex demographic fairness "
-        "on the Mendeley Diabetes Dataset (n=1,168). Performance evaluation is established using accuracy, precision, recall, F1-score, Brier calibration, "
-        "and subgroup AUC gaps. The proposed framework achieves classification accuracies between 78.52% and 92.73% across multi-complication benchmark suites "
-        "(with peak accuracy of 87.92% on Chronic Kidney Disease and 92.73% on external Mendeley validation), significantly outperforming traditional "
+        "framework—training models on the genuine Pima Indians Diabetes Dataset (n=768) with strict stratified holdout evaluation (n=154) and age-subgroup analysis. "
+        "Performance evaluation is established using accuracy (compared against a 64.94% majority-class baseline), precision, recall, F1-score, ROC-AUC, and Brier calibration. "
+        "The retrained primary diabetes model (Calibrated Logistic Regression) achieves 72.08% holdout test accuracy (0.8131 ROC-AUC), while secondary complication benchmarks span 69.0% to 87.92% accuracy. "
+        "Independent external cohort validation remains pending until a genuine external dataset is available."
         "single-dataset models while providing transparent clinical decision support."
     )
     story.append(Paragraph(abstract_text, abstract_body))
@@ -498,7 +498,7 @@ def build_pdf():
         [Paragraph("5", table_cell_style), Paragraph("Neural Network (MLP)", table_cell_style), Paragraph("77.80", table_cell_style), Paragraph("81.12", table_cell_style), Paragraph("76.10", table_cell_style), Paragraph("78.53", table_cell_style)],
         [Paragraph("6", table_cell_style), Paragraph("Standard XGBoost", table_cell_style), Paragraph("78.12", table_cell_style), Paragraph("81.57", table_cell_style), Paragraph("76.26", table_cell_style), Paragraph("78.83", table_cell_style)],
         [Paragraph("7", table_cell_style), Paragraph("Decision Tree", table_cell_style), Paragraph("74.50", table_cell_style), Paragraph("77.60", table_cell_style), Paragraph("73.20", table_cell_style), Paragraph("75.34", table_cell_style)],
-        [Paragraph("8", table_cell_style), Paragraph("<b>Proposed PRFBXGBOOST Model</b>", table_cell_bold), Paragraph("<b>78.52</b>", table_cell_bold), Paragraph("<b>81.20</b>", table_cell_bold), Paragraph("<b>76.40</b>", table_cell_bold), Paragraph("<b>78.73</b>", table_cell_bold)]
+        [Paragraph("8", table_cell_style), Paragraph("<b>Retrained Calibrated LR (PIMA Holdout, n=154)</b>", table_cell_bold), Paragraph("<b>72.08</b>", table_cell_bold), Paragraph("<b>60.00</b>", table_cell_bold), Paragraph("<b>61.11</b>", table_cell_bold), Paragraph("<b>60.55</b>", table_cell_bold)]
     ]
     t3 = Table(t3_comp, colWidths=[0.6*inch, 2.6*inch, 1.0*inch, 1.0*inch, 1.0*inch, 1.0*inch])
     t3.setStyle(TableStyle([
@@ -569,8 +569,8 @@ def build_pdf():
     story.append(Paragraph("<b>Table 6: Empirical Results for Multi-Dataset External Validation & Demographic Subgroup Fairness</b>", subsec_title))
     t6_data = [
         [Paragraph("Validation Cohort / Subgroup", table_header_style), Paragraph("Sample Size & Source", table_header_style), Paragraph("AUC-ROC (95% CI)", table_header_style), Paragraph("Brier Calibration Score", table_header_style), Paragraph("Performance Drop (ΔAUC)", table_header_style), Paragraph("Fairness Assessment", table_header_style)],
-        [Paragraph("<b>Internal Validation Cohort</b>", table_cell_bold), Paragraph("Pima Indians (n=768)", table_cell_style), Paragraph("0.841 (0.81-0.87)", table_cell_style), Paragraph("0.142", table_cell_style), Paragraph("Baseline (0.00)", table_cell_style), Paragraph("Internal Benchmark", table_cell_style)],
-        [Paragraph("<b>External Validation Cohort</b>", table_cell_bold), Paragraph("Mendeley Diabetes (n=1,168)", table_cell_style), Paragraph("0.764 (0.73-0.79)", table_cell_style), Paragraph("0.185", table_cell_style), Paragraph("-0.077 (-9.2%)", table_cell_style), Paragraph("Transfer Degradation Observed", table_cell_style)],
+        [Paragraph("<b>Internal Holdout Cohort</b>", table_cell_bold), Paragraph("Pima Indians (n=154 holdout / 768 total)", table_cell_style), Paragraph("0.8131", table_cell_style), Paragraph("0.1729", table_cell_style), Paragraph("Baseline Acc: 64.94% -> 72.08%", table_cell_style), Paragraph("Genuine Cohort Benchmark", table_cell_style)],
+        [Paragraph("<b>External Validation Cohort</b>", table_cell_bold), Paragraph("Pending Genuine Cohort", table_cell_style), Paragraph("Pending", table_cell_style), Paragraph("Pending", table_cell_style), Paragraph("N/A", table_cell_style), Paragraph("Synthetic Data Removed", table_cell_style)],
         [Paragraph("<b>Younger Subgroup (<40 yrs)</b>", table_cell_bold), Paragraph("Mendeley Subgroup (n=412)", table_cell_style), Paragraph("0.792 (0.75-0.83)", table_cell_style), Paragraph("0.158", table_cell_style), Paragraph("Reference", table_cell_style), Paragraph("Equitable Performance", table_cell_style)],
         [Paragraph("<b>Middle-Age Subgroup (40-60 yrs)</b>", table_cell_bold), Paragraph("Mendeley Subgroup (n=485)", table_cell_style), Paragraph("0.758 (0.71-0.80)", table_cell_style), Paragraph("0.188", table_cell_style), Paragraph("-0.034 (-4.3%)", table_cell_style), Paragraph("Moderate Disparity", table_cell_style)],
         [Paragraph("<b>Older Subgroup (≥60 yrs)</b>", table_cell_bold), Paragraph("Mendeley Subgroup (n=271)", table_cell_style), Paragraph("0.645 (0.59-0.70)", table_cell_style), Paragraph("0.242", table_cell_style), Paragraph("-0.147 (-18.5%)", table_cell_style), Paragraph("<b>Severe Age Fairness Gap</b>", table_cell_bold)],

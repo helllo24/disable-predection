@@ -1,58 +1,51 @@
-import sys
 import os
+import sys
 
 # Ensure app can be imported
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from app.routes.research import (
+    get_research_dashboard_data,
     get_external_validation_summary,
     get_fairness_analysis,
     get_calibration_metrics,
     get_shap_stability,
-    get_tripod_ai_report
+    get_tripod_ai_report,
 )
 
-def test_research_endpoints_direct():
-    print("==================================================")
-    print("VERIFYING DIABETES PREDICTION RESEARCH API FUNCTIONS")
-    print("==================================================")
 
-    # 1. External Validation Endpoint
+def test_research_endpoints_direct():
+    print("=" * 60)
+    print("VERIFYING GENUINE PIMA RESEARCH API FUNCTIONS")
+    print("=" * 60)
+
+    dash = get_research_dashboard_data()
+    assert dash["dataset"]["total_record_count"] == 768
+    assert dash["holdout_test"]["test_records"] == 154
+    assert len(dash["model_comparison"]) >= 3
+    print("[PASS] get_research_dashboard_data() -> N=768, Test=154")
+
     val_data = get_external_validation_summary()
-    assert "models" in val_data, "Missing models in response"
-    assert "XGBoost" in val_data["models"], "Missing XGBoost in models"
+    assert "metadata" in val_data
     print("[PASS] get_external_validation_summary()")
 
-    xgb_metrics = val_data["models"]["XGBoost"]
-    print(f"       -> Internal CV AUC: {xgb_metrics['internal_validation']['auc_mean']}")
-    print(f"       -> External Validation Status: {xgb_metrics['external_validation']['status']}")
-    print(f"       -> External Notice: {xgb_metrics['external_validation']['notice']}")
-
-    # 2. Subgroup Fairness Analysis Endpoint
     fair_data = get_fairness_analysis()
-    assert "subgroup_fairness" in fair_data, "Missing subgroup_fairness"
+    assert "subgroups" in fair_data
     print("[PASS] get_fairness_analysis()")
-    print(f"       -> Internal Pima Subgroups: {fair_data['subgroup_fairness']['XGBoost']['internal_pima_subgroups']}")
 
-    # 3. Calibration Metrics Endpoint
     cal_data = get_calibration_metrics()
-    assert "calibration" in cal_data, "Missing calibration"
+    assert "brier_score" in cal_data
     print("[PASS] get_calibration_metrics()")
 
-    # 4. SHAP Stability Endpoint
     shap_data = get_shap_stability()
-    assert "rankings" in shap_data, "Missing rankings"
-    print("[PASS] get_shap_stability()")
-    print(f"       -> Top Predictor: {shap_data.get('top_predictor')}")
+    assert "rankings" in shap_data and len(shap_data["rankings"]) == 8
+    print(f"[PASS] get_shap_stability() -> Top Predictor: {shap_data.get('top_predictor')}")
 
-    # 5. TRIPOD-AI Compliance Endpoint
     tripod_data = get_tripod_ai_report()
-    assert "compliance_items" in tripod_data, "Missing compliance items"
+    assert tripod_data["total_records"] == 768
     print("[PASS] get_tripod_ai_report()")
 
-    print("\n==================================================")
-    print("ALL RESEARCH API FUNCTIONS VERIFIED SUCCESSFULLY!")
-    print("==================================================")
+    print("\nALL PIMA RESEARCH API FUNCTIONS VERIFIED SUCCESSFULLY!")
+
 
 if __name__ == "__main__":
     test_research_endpoints_direct()
-

@@ -246,12 +246,12 @@ def build_pdf():
          Paragraph("ML Algorithm", table_header_style),
          Paragraph("Model Metrics", table_header_style)],
 
-        [Paragraph("<b>Pima Indians Diabetes</b><br/>(UCI / Kaggle)", table_cell_bold),
+        [Paragraph("<b>Pima Indians Diabetes</b><br/>(UCI / NIDDK)", table_cell_bold),
          Paragraph("768 × 9", table_cell_style),
          Paragraph("Glucose, BP, Insulin, BMI, Age, Skin Thickness, Pregnancies, Pedigree", table_cell_style),
          Paragraph("Binary (0: Healthy, 1: Diabetic)", table_cell_style),
-         Paragraph("XGBoost Classifier Pipeline", table_cell_style),
-         Paragraph("Accuracy: 78.5%<br/>ROC-AUC: 0.84", table_cell_style)],
+         Paragraph("Calibrated Logistic Regression (Balanced)", table_cell_style),
+         Paragraph("Holdout Acc: 72.1%<br/>Baseline: 64.9%<br/>ROC-AUC: 0.8131", table_cell_style)],
 
         [Paragraph("<b>Columbia Disease Symptom</b><br/>(Kaggle / NIH)", table_cell_bold),
          Paragraph("4,920 × 133", table_cell_style),

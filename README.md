@@ -1,6 +1,6 @@
 # Diabetes Prediction Using Machine Learning
 
-An MCA Final-Year Project & Research Framework built with **React**, **FastAPI**, **SQLAlchemy**, **MySQL**, **XGBoost**, and **ReportLab**. Implements zero-shot external dataset validation (Pima → Mendeley, $n=1,168$), demographic subgroup fairness analysis, probability calibration, and TRIPOD-AI standardized reporting.
+An MCA Final-Year Project & Research Framework built with **React**, **FastAPI**, **SQLAlchemy**, **MySQL**, **Scikit-learn**, and **ReportLab**. Uses the genuine UCI/NIDDK Pima Indians Diabetes dataset ($n=768$) with leakage-free preprocessing, stratified cross-validation, probability calibration, SHAP explainability, and honest cohort-limitation reporting.
 
 ---
 

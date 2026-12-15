@@ -106,14 +106,14 @@ const Dashboard = () => {
     }
   };
 
-  const prob = latestDiabetes?.probability ?? 0.1619;
+  const prob = latestDiabetes?.probability ?? 0.0;
 
   const category =
     latestDiabetes?.risk_category ||
     latestDiabetes?.risk ||
-    'Low Risk';
+    (latestDiabetes ? 'Low' : 'No Assessment Yet');
 
-  const threshold = latestDiabetes?.threshold || 0.30;
+  const threshold = latestDiabetes?.threshold ?? 0.40;
 
   return (
     <div className="space-y-8 pb-12">
@@ -203,11 +203,11 @@ const Dashboard = () => {
             </div>
 
             <span className="text-xs sm:text-sm text-slate-400 font-mono">
-              {latestDiabetes?.prediction_date
+              {latestDiabetes?.created_at || latestDiabetes?.prediction_date
                 ? new Date(
-                    latestDiabetes.prediction_date
+                    latestDiabetes.created_at || latestDiabetes.prediction_date
                   ).toLocaleDateString()
-                : 'Baseline Assessment'}
+                : 'No Prediction Recorded'}
             </span>
 
           </div>

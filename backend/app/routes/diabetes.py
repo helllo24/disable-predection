@@ -169,14 +169,19 @@ def predict_diabetes_risk_production(
         )
 
         return {
+            "id": db_record.id,
             "prediction": prediction,
             "probability": probability,
+            "risk": risk,
             "risk_category": risk_category,
-            "threshold": ml_result.get("threshold", 0.30),
+            "threshold": ml_result.get("threshold", 0.35),
+            "decision_threshold": ml_result.get("decision_threshold", ml_result.get("threshold", 0.35)),
+            "model": model_name,
             "model_version": ml_result.get(
                 "model_version",
                 model_name,
             ),
+            "shap_available": ml_result.get("shap_available", bool(contributing_features)),
             "top_contributing_features": contributing_features,
             "disclaimer": ml_result.get(
                 "disclaimer",

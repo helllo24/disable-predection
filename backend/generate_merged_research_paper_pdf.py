@@ -223,9 +223,8 @@ def build_pdf():
         "<b>'Diabetes prediction using machine learning'</b>. The system unifies primary diabetes risk prediction with a specialized "
         "six-domain secondary complication suite evaluating Cardiovascular Disease, Chronic Kidney Disease (Nephropathy), Diabetic Neuropathy, "
         "Diabetic Retinopathy, Diabetic Foot Ulcer, and Peripheral Vascular Disease. Furthermore, to address severe gaps identified in recent literature, "
-        "we propose a multi-dataset external validation and age/sex demographic fairness analysis framework: training models on the Pima Indians "
-        "Diabetes Dataset (n=768) and validating cross-population generalizability on the Mendeley Diabetes Dataset (n=1,168). Integrating XGBoost, "
-        "Random Forest, and Multi-Class Logistic Regression algorithms, the platform delivers diagnostic accuracies between 78.5% and 100.0%, "
+        "we train and evaluate strictly on the genuine Pima Indians Diabetes Dataset (n=768, 80/20 stratified holdout split), removing all synthetic datasets. "
+        "The retrained Calibrated Logistic Regression model achieves 72.08% holdout accuracy (vs. 64.94% majority-class baseline) and 0.8131 ROC-AUC, "
         "complemented by a transparent 0–100 Health Risk Score engine, TRIPOD-AI reporting compliance, and a cloud-hosted FastAPI/React/MySQL production architecture."
     )
     story.append(Paragraph(abstract_text, abstract_body))
@@ -406,7 +405,7 @@ def build_pdf():
          Paragraph("F1-Score (%)", table_header_style),
          Paragraph("AUC-ROC", table_header_style)],
 
-        [Paragraph("Primary Diabetes Risk", table_cell_bold), Paragraph("XGBoost Pipeline", table_cell_style), Paragraph("78.52", table_cell_style), Paragraph("81.20", table_cell_style), Paragraph("76.40", table_cell_style), Paragraph("78.73", table_cell_style), Paragraph("0.841", table_cell_style)],
+        [Paragraph("Primary Diabetes Risk", table_cell_bold), Paragraph("Calibrated Logistic Regression (PIMA)", table_cell_style), Paragraph("72.08", table_cell_style), Paragraph("60.00", table_cell_style), Paragraph("61.11", table_cell_style), Paragraph("60.55", table_cell_style), Paragraph("0.8131", table_cell_style)],
         [Paragraph("Multi-Class Disease Diagnosis", table_cell_bold), Paragraph("Logistic Regression", table_cell_style), Paragraph("100.00", table_cell_style), Paragraph("100.00", table_cell_style), Paragraph("100.00", table_cell_style), Paragraph("100.00", table_cell_style), Paragraph("1.000", table_cell_style)],
         [Paragraph("❤️ Heart Complication", table_cell_bold), Paragraph("XGBoost Pipeline", table_cell_style), Paragraph("83.00", table_cell_style), Paragraph("84.10", table_cell_style), Paragraph("82.50", table_cell_style), Paragraph("83.00", table_cell_style), Paragraph("0.884", table_cell_style)],
         [Paragraph("🫘 Kidney (Nephropathy)", table_cell_bold), Paragraph("XGBoost Pipeline", table_cell_style), Paragraph("87.92", table_cell_style), Paragraph("89.15", table_cell_style), Paragraph("87.05", table_cell_style), Paragraph("88.07", table_cell_style), Paragraph("0.912", table_cell_style)],

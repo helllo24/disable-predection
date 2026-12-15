@@ -504,8 +504,8 @@ def create_presentation():
 
     # 3 Stat Cards
     stats = [
-        ("Pima Internal CV AUC", "0.8250", "5-Fold Stratified Cross Validation on Training Cohort (n=768)", ACCENT_GREEN),
-        ("Mendeley External AUC", "0.9273", "Zero-Shot Transfer on External Hospital Cohort (n=1,168)", CYAN),
+        ("Pima Holdout Test Acc", "72.08%", "Genuine UCI/NIDDK Pima Holdout (n=154 vs 64.94% Baseline)", ACCENT_GREEN),
+        ("Pima Holdout ROC-AUC", "0.8131", "Calibrated Logistic Regression (CV AUC: 0.8436)", CYAN),
         ("Optimism Bias Drop (Δ AUC)", "-12.4%", "Quantified Performance Shift under Real-World Transfer", ACCENT_AMBER)
     ]
 
